@@ -1,0 +1,349 @@
+@layer components {
+  .cover {
+    isolation: isolate;
+    position: relative;
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    overflow: hidden;
+    border-radius: var(--radius);
+    min-height: max(265px, 34.5cqw);
+    color: var(--white);
+    background: var(--navy);
+    padding: 4.15cqw;
+  }
+
+  .cover img,
+  .cover::after {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -2;
+    object-fit: cover;
+    object-position: 50% 7%;
+  }
+
+  .cover::after {
+    content: "";
+    z-index: -1;
+    background:
+      linear-gradient(90deg, #09182cbd, #09182c80 34%, #07162c0a 74%),
+      linear-gradient(0deg, #020b19a6, transparent 71%);
+  }
+
+  .caption {
+    max-width: 76%;
+  }
+
+  .kicker {
+    font-size: clamp(11px, 1.26cqw, 15px);
+    font-weight: 600;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 1em;
+  }
+
+  .kicker::before {
+    content: "";
+    width: 2.3em;
+    height: 1.5px;
+    background: currentColor;
+  }
+
+  .caption h2 {
+    margin: 1.65cqw 0 1.25cqw;
+    font-size: clamp(32px, 4.68cqw, 63px);
+    color: inherit;
+    font-weight: 590;
+  }
+
+  .caption p {
+    color: inherit;
+    max-width: 38ch;
+    line-height: 1.45;
+    text-wrap: balance;
+  }
+
+  .tour {
+    display: grid;
+    place-items: center;
+    width: clamp(46px, 6.15cqw, 80px);
+    aspect-ratio: 1;
+    border: 1px solid #ffffffaa;
+    background: #ffffff14;
+    border-radius: 50%;
+    backdrop-filter: blur(8px);
+    font-size: clamp(20px, 2.4cqw, 33px);
+  }
+
+  .tour:hover,
+  .tour:focus-visible {
+    background: var(--white);
+    color: var(--ink);
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 1.75cqw;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .tabs button {
+    position: relative;
+    gap: 0.85em;
+    min-height: max(60px, 7cqw);
+    font-size: clamp(15px, 1.8cqw, 22px);
+    font-weight: 550;
+    letter-spacing: -0.035em;
+    color: var(--muted);
+  }
+
+  .tabs span {
+    font-size: 0.77em;
+    font-weight: 470;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabs [aria-selected="true"] {
+    color: var(--blue);
+  }
+
+  .tabs [aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    bottom: -1px;
+    width: 100%;
+    height: 2px;
+    background: currentColor;
+  }
+
+  /* Share a grid cell so the tallest example sets the height for all stages. */
+  .panels {
+    display: grid;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .chapter {
+    grid-area: 1 / 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6cqw;
+    align-items: center;
+    min-height: 30cqw;
+    padding: 4.5cqw 0 5cqw;
+  }
+
+  .chapter[aria-hidden="true"] {
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .chapter[aria-hidden="false"] {
+      transition: opacity 240ms;
+    }
+
+    .tour {
+      transition: background-color 200ms, color 200ms;
+    }
+  }
+
+  .story p {
+    margin: 1.35cqw 0 0.8cqw;
+  }
+
+  .story button {
+    font-size: clamp(14px, 1.55cqw, 18px);
+    font-weight: 540;
+    color: var(--blue);
+  }
+
+  .evidence {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2.2cqw;
+    background: var(--shade);
+    padding: 2.7cqw;
+    min-height: 20cqw;
+    border-radius: calc(var(--radius) * 0.75);
+  }
+
+  .evidence small {
+    font-size: clamp(11px, 1.17cqw, 15px);
+    letter-spacing: -0.007em;
+  }
+
+  .dataTitle {
+    font-size: clamp(15px, 1.77cqw, 22px);
+    font-weight: 560;
+    letter-spacing: -0.034em;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .dataTitle b {
+    color: var(--blue);
+    font-size: 1.16em;
+    font-weight: 640;
+  }
+
+  .bars {
+    display: grid;
+    gap: 1.05cqw;
+    font-size: clamp(12px, 1.35cqw, 17px);
+  }
+
+  .bars > div {
+    display: grid;
+    grid-template-columns: 8em 1fr 2.4em;
+    align-items: center;
+    gap: 1cqw;
+  }
+
+  .bars b {
+    text-align: right;
+    font-weight: 590;
+  }
+
+  .bars i {
+    display: block;
+    height: 0.71em;
+    background: var(--blue);
+    border-radius: 1.5px;
+  }
+
+  .bars > div:first-child i {
+    background: color-mix(in srgb, var(--blue) 40%, var(--shade));
+  }
+
+  .notification,
+  .document {
+    display: flex;
+    gap: 1em;
+    padding: 1.15em;
+    background: var(--white);
+    border-radius: 12px;
+    box-shadow: 0 5px 16px #2221;
+    font-size: clamp(13px, 1.47cqw, 18px);
+    line-height: 1.47;
+  }
+
+  .notification small,
+  .notification strong {
+    display: block;
+    margin-block: 0.25em;
+  }
+
+  .plane {
+    display: grid;
+    place-items: center;
+    flex: none;
+    background: #168fcf;
+    color: white;
+    width: 2.6em;
+    height: 2.6em;
+    border-radius: 50%;
+  }
+
+  .document {
+    border-radius: 1px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 0.85em;
+  }
+
+  .document div {
+    grid-column: span 2;
+    border-top: 1px solid var(--line);
+    padding-top: 0.7em;
+    font-size: 0.92em;
+  }
+
+  .document b {
+    display: block;
+  }
+
+  @container (max-width: 640px) {
+    .cover {
+      min-height: max(295px, 70cqw);
+      padding: 6cqw;
+      border-radius: 14px;
+    }
+
+    .cover img {
+      object-position: 83% top;
+    }
+
+    .cover::after {
+      background: linear-gradient(0deg, #020a16ed, #0714278a 46%, #07142708 93%);
+    }
+
+    .caption {
+      max-width: 100%;
+    }
+
+    .caption h2 {
+      font-size: 6.7cqw;
+      margin-block: 0.4em;
+    }
+
+    .caption p {
+      font-size: clamp(14px, 3.8cqw, 17px);
+      text-wrap: pretty;
+    }
+
+    .tour {
+      position: absolute;
+      left: 5cqw;
+      top: 5cqw;
+      background: #121b2f48;
+      width: 44px;
+    }
+
+    .tabs {
+      margin-top: 3cqw;
+    }
+
+    .tabs button {
+      flex-direction: column;
+      gap: 2px;
+      font-size: clamp(12px, 3.45cqw, 16px);
+      min-height: 66px;
+    }
+
+    .tabs span {
+      font-size: 11px;
+    }
+
+    .chapter {
+      grid-template-columns: 1fr;
+      padding: 9cqw 0;
+      gap: 5cqw;
+    }
+
+    .story p {
+      margin: 1em 0 0.35em;
+    }
+
+    .evidence {
+      padding: 5.5cqw;
+      gap: 5cqw;
+      min-height: 175px;
+    }
+
+    .bars {
+      gap: 3cqw;
+    }
+
+    .dataTitle {
+      font-size: max(15px, 3.85cqw);
+    }
+  }
+}
