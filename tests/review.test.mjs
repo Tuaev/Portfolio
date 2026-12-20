@@ -1,6 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { reviewEmail, reviewMessage, websiteAddress } from "../src/lib/review.ts";
+import { enquiryLink, projectMessage, reviewEmail, reviewMessage, validReplyEmail, websiteAddress } from "../src/lib/review.ts";
+
+test("reply addresses require a complete domain and accept aliases", () => {
+  for (const address of ["a@example.ie", "info+jobs@north-dublin.co.uk", "o'brien@example.com"]) {
+    assert.equal(validReplyEmail(address), true, address);
+  }
+  for (const address of ["user@company", "a@.ie", "a@b..ie", "a..b@test.ie", "a@-test.ie", "a@@test.ie", "a@b.ie\n"]) {
+    assert.equal(validReplyEmail(address), false, address);
+  }
+});
 
 test("accepts bare domains, Irish names and full website addresses", () => {
   assert.equal(websiteAddress(" Example.ie "), "https://example.ie/");
@@ -24,4 +33,36 @@ test("a draft only targets the site owner, with entered text confined to the bod
   assert.deepEqual([...url.searchParams.keys()], ["subject", "body"]);
   assert.equal(url.searchParams.get("body"), body);
   assert.match(body, /jane\+review@example.com/);
+});
+
+test("the project enquiry works without an existing site and keeps the package subject", () => {
+  const { body, href } = projectMessage("Plumbing & heating\nDublin", "jane@example.com", null);
+  const url = new URL(href);
+  assert.equal(url.pathname, reviewEmail);
+  assert.equal(url.searchParams.get("subject"), "The Local Enquiry System · Project enquiry");
+  assert.equal(url.searchParams.get("body"), body);
+  assert.ok(body.includes("The Local Enquiry System"));
+  assert.match(body, /Plumbing & heating\r\nDublin/);
+  assert.match(body, /jane@example.com/);
+  assert.doesNotMatch(body, /Current website|video review/);
+  assert.equal(href.split("&body=")[0], enquiryLink("project"));
+  assert.equal(new URL(enquiryLink("review")).searchParams.get("subject"), "Free website review");
+});
+
+test("a project draft includes the optional URL without letting form text add mail fields", () => {
+  const { body, href } = projectMessage("Repairs &cc=other@example.com", "jane@example.com", "https://example.ie/");
+  const url = new URL(href);
+  assert.deepEqual([...url.searchParams.keys()], ["subject", "body"]);
+  assert.equal(url.searchParams.get("body"), body);
+  assert.ok(body.includes("https://example.ie/"));
+});
+
+test("selected plan survives both email fallbacks and stays optional", () => {
+  for (const plan of ["Build", "Care", "Growth"]) {
+    assert.ok(new URL(enquiryLink("project", plan)).searchParams.get("subject").includes(plan));
+    const draft = projectMessage("Joinery", "test@example.com", null, plan);
+    assert.ok(draft.body.includes(`the ${plan} plan`));
+    assert.equal(new URL(draft.href).searchParams.get("body"), draft.body);
+  }
+  assert.doesNotMatch(projectMessage("Joinery", "test@example.com", null).body, /plan/);
 });

@@ -26,10 +26,14 @@
         "./src/*"
       ]
     },
-    "allowJs": true
+    "allowJs": true,
+    "allowImportingTsExtensions": true
   },
   "include": [
     "next-env.d.ts",
+    "worker/**/*.ts",
+    "cloudflare.config.ts",
+    "vite.config.ts",
     "src/**/*.ts",
     "src/**/*.tsx",
     ".next/types/**/*.ts",
