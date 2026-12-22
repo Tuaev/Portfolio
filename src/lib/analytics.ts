@@ -37,8 +37,12 @@ export function measurePage(path: string) {
 }
 
 export function track(event: "demo_started" | "demo_completed" | "pricing_viewed" | "plan_selected" |
-  "review_requested" | "project_enquiry" | "email_clicked", plan?: Plan) {
-  if (storageAllowed !== undefined && pages.has(currentPage)) tag("event", event, plan ? { plan } : {});
+  "review_requested" | "project_enquiry" | "email_clicked", selection?: Plan | "custom") {
+  if (storageAllowed === undefined || !pages.has(currentPage)) return;
+  const parameters = selection && selection !== "custom" ? { plan: selection } : {};
+  if (event === "project_enquiry") {
+    tag("event", event, { ...parameters, enquiry_type: selection === "custom" ? "custom" : "package" });
+  } else tag("event", event, parameters);
 }
 
 export function syncAnalytics(path: string, allowCookies = preference() === true) {

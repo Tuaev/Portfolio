@@ -1,6 +1,19 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { enquiryLink, projectMessage, reviewEmail, reviewMessage, validReplyEmail, websiteAddress } from "../src/lib/review.ts";
+import { customMessage, enquiryLink, projectMessage, reviewEmail, reviewMessage, validReplyEmail, websiteAddress } from "../src/lib/review.ts";
+
+test("custom email is independent of the business package, with or without a site", () => {
+  for (const site of [null, "https://example.ie/"]) {
+    const { body, href } = customMessage("Portfolio & photos", "jane@example.com", site);
+    const url = new URL(href);
+    assert.equal(href.split("&body=")[0], enquiryLink("custom"));
+    assert.equal(url.searchParams.get("subject"), "Custom project enquiry");
+    assert.equal(url.searchParams.get("body"), body);
+    assert.match(body, /Portfolio & photos/);
+    assert.equal(body.includes("Current website: https:\/\/example.ie/"), !!site);
+    assert.doesNotMatch(body, /Local Enquiry System|plan|business|€/);
+  }
+});
 
 test("reply addresses require a complete domain and accept aliases", () => {
   for (const address of ["a@example.ie", "info+jobs@north-dublin.co.uk", "o'brien@example.com"]) {

@@ -35,11 +35,11 @@ function validate(data: unknown) {
   if (!data || typeof data !== "object") return null;
   const { kind, plan, website = "", email, business = "", companyUrl = "", turnstileToken = "" } =
     data as Record<string, unknown>;
-  if (kind !== "review" && kind !== "project") return null;
+  if (kind !== "review" && kind !== "project" && kind !== "custom") return null;
   if (plan !== undefined && (kind !== "project" || !isPlan(plan))) return null;
   if (companyUrl !== "" || typeof turnstileToken !== "string" || turnstileToken.length > 2048) return null;
   if (typeof email !== "string" || !validReplyEmail(email)) return null;
-  if (typeof business !== "string" || business.length > 400 || (kind === "project" && !business.trim())) return null;
+  if (typeof business !== "string" || business.length > 400 || (kind !== "review" && !business.trim())) return null;
   if (typeof website !== "string" || website.length > 1200) return null;
   // Reject control characters, spoofed line breaks and directional overrides.
   if (/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(email + website + business.replace(/[\r\n\t]/g, ""))) return null;
@@ -88,12 +88,14 @@ export async function handleEnquiry(request: Request, env: Dependencies, send = 
   }
 
   const text = [
-    form.kind === "project" ? "Tuaev.com · The Local Enquiry System (€2,500 + VAT)" : "Tuaev.com · Free video review",
+    form.kind === "custom" ? "Tuaev.com · Custom project enquiry"
+      : form.kind === "project" ? "Tuaev.com · The Local Enquiry System (€2,500 + VAT)" : "Tuaev.com · Free video review",
     "",
     form.plan && "Plan interest  " + form.plan,
     "Reply to " + form.email,
     form.address && "Website  " + form.address,
     form.kind === "project" && "Business  " + form.business,
+    form.kind === "custom" && "Project  " + form.business,
   ].filter(line => typeof line === "string").join("\n");
 
   try {

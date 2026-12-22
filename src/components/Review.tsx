@@ -5,7 +5,7 @@ import Script from "next/script";
 import { animate } from "motion/mini";
 import { track } from "@/lib/analytics";
 import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
-import { enquiryLink, isPlan, projectMessage, reviewEmail, reviewMessage, validReplyEmail, websiteAddress, type Plan } from "@/lib/review";
+import { customMessage, enquiryLink, isPlan, projectMessage, reviewEmail, reviewMessage, validReplyEmail, websiteAddress, type Kind, type Plan } from "@/lib/review";
 
 function showEnquiry(event: MouseEvent<HTMLAnchorElement>) {
   const dialog = document.getElementById(event.currentTarget.getAttribute("aria-controls") ?? "");
@@ -55,16 +55,30 @@ export function ProjectButton({ plan, label = "Discuss my website" }: { plan?: P
   );
 }
 
+export function CustomButton({ nav = false }: { nav?: boolean }) {
+  return (
+    <a
+      href={enquiryLink("custom")}
+      className={nav ? undefined : "archive-link"}
+      aria-haspopup="dialog"
+      aria-controls="custom"
+      onClick={showEnquiry}
+    >
+      {nav ? "Get in touch" : <>Discuss your project <ArrowRight aria-hidden="true" /></>}
+    </a>
+  );
+}
+
 export function ReviewDialog() {
   return (
     <>
       <EnquiryDialog kind="review" />
       <EnquiryDialog kind="project" />
+      <EnquiryDialog kind="custom" />
     </>
   );
 }
 
-type Kind = "review" | "project";
 type Draft = ReturnType<typeof reviewMessage>;
 type Result = { status: "sending" | "success" | "email" | "failed" | "uncertain"; draft: Draft };
 type Turnstile = {
@@ -141,7 +155,8 @@ function Verification({ siteKey, kind, onToken, onUnavailable }: {
 }
 
 function EnquiryDialog({ kind }: { kind: Kind }) {
-  const project = kind === "project";
+  const project = kind !== "review";
+  const custom = kind === "custom";
   const form = useRef<HTMLFormElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const sending = useRef(false);
@@ -199,24 +214,25 @@ function EnquiryDialog({ kind }: { kind: Kind }) {
     const email = fields.namedItem("email") as HTMLInputElement;
     const companyUrl = fields.namedItem("companyUrl") as HTMLInputElement;
     if (business && !business.value.trim()) {
-      business.setCustomValidity("Tell me what you do and where you work.");
+      business.setCustomValidity(custom ? "Tell me a little about your project." : "Tell me what you do and where you work.");
       business.reportValidity();
       return;
     }
     const address = websiteAddress(website.value);
     const replyTo = email.value.trim();
     if (!address && (website.required || website.value.trim())) {
-      website.setCustomValidity("Enter a website address such as yourbusiness.ie");
+      website.setCustomValidity("Enter a website address such as example.ie");
       website.reportValidity();
       return;
     }
     if (!validReplyEmail(replyTo)) {
-      email.setCustomValidity("Enter a full email address, such as you@yourbusiness.ie.");
+      email.setCustomValidity("Enter a full email address, such as you@example.ie.");
       email.reportValidity();
       return;
     }
     const description = business?.value.trim() ?? "";
-    const draft = project ? projectMessage(description, replyTo, address, plan) : reviewMessage(address ?? "", replyTo);
+    const draft = custom ? customMessage(description, replyTo, address)
+      : project ? projectMessage(description, replyTo, address, plan) : reviewMessage(address ?? "", replyTo);
     if (useEmail) {
       setResult({ status: "email", draft });
       return;
@@ -239,7 +255,8 @@ function EnquiryDialog({ kind }: { kind: Kind }) {
       const data = await response.json();
       if (response.ok && data?.ok === true) {
         setResult({ status: "success", draft });
-        track(project ? "project_enquiry" : "review_requested", plan);
+        if (project) track("project_enquiry", custom ? "custom" : plan);
+        else track("review_requested");
       }
       else if (data?.uncertain === false || response.status >= 400 && response.status < 500 && response.status !== 408) {
         setResult({ status: "failed", draft });
@@ -274,7 +291,8 @@ function EnquiryDialog({ kind }: { kind: Kind }) {
     email: "Send your request by email",
     failed: "Your request wasn’t sent",
     uncertain: "Delivery unconfirmed",
-  }[result.status] : project ? "Tell me about your business" : "Get your free video review";
+  }[result.status] : custom ? "What would you like to build?"
+    : project ? "Tell me about your business" : "Get your free video review";
 
   return (
     <dialog
@@ -283,7 +301,7 @@ function EnquiryDialog({ kind }: { kind: Kind }) {
       onFocus={(event) => {
         if (open) return;
         const selected = event.currentTarget.dataset.plan;
-        if (!result) setPlan(project && isPlan(selected) ? selected : undefined);
+        if (!result) setPlan(kind === "project" && isPlan(selected) ? selected : undefined);
         setOpen(true);
       }}
       onClose={() => {
@@ -313,15 +331,16 @@ function EnquiryDialog({ kind }: { kind: Kind }) {
         <form ref={form} onSubmit={sendRequest} hidden={!!result}>
           {project ? (
             <>
-              <p>{plan
+              <p>{custom ? "Tell me a little about your idea, who it’s for and what you’d like it to do. I’ll reply by email."
+                : plan
                 ? <>You’re asking about the <strong>{plan} plan</strong>. I’ll email you a proposal. No payment or commitment.</>
                 : "I’ll explain what the build includes for your business and when I can start."}</p>
               <label>
-                What do you do and where?
+                {custom ? "Your project" : "What do you do and where?"}
                 <textarea
                   name="business"
-                  placeholder="We fit kitchens across Cork."
-                  rows={2}
+                  placeholder={custom ? "I’d like a portfolio to show my photography." : "We fit kitchens across Cork."}
+                  rows={custom ? 3 : 2}
                   maxLength={400}
                   required
                   onChange={(event) => event.target.setCustomValidity("")}
@@ -339,7 +358,7 @@ function EnquiryDialog({ kind }: { kind: Kind }) {
               autoComplete="url"
               autoCapitalize="off"
               spellCheck="false"
-              placeholder="yourbusiness.ie"
+              placeholder={custom ? "example.ie" : "yourbusiness.ie"}
               maxLength={400}
               required={!project}
               onChange={(event) => event.target.setCustomValidity("")}
@@ -347,7 +366,7 @@ function EnquiryDialog({ kind }: { kind: Kind }) {
           </label>
           <label>
             {project ? "Your email" : "Where can I send the video?"}
-            <input name="email" type="email" autoComplete="email" placeholder="you@yourbusiness.ie" maxLength={254} required
+            <input name="email" type="email" autoComplete="email" placeholder={custom ? "you@example.ie" : "you@yourbusiness.ie"} maxLength={254} required
               onChange={(event) => event.target.setCustomValidity("")} />
           </label>
           <div hidden>

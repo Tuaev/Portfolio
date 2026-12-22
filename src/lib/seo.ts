@@ -30,7 +30,7 @@ export const homeSchema = {
       alternateName: "Tuaev.com",
       url: siteUrl,
       inLanguage: "en-IE",
-      about: { "@id": `${siteUrl}/#services` },
+      about: [{ "@id": `${siteUrl}/#services` }, { "@id": `${siteUrl}/#other-projects` }],
     },
     {
       "@type": "Person",
@@ -39,6 +39,14 @@ export const homeSchema = {
       jobTitle: "Software engineer",
       url: `${siteUrl}/#about`,
       workLocation: { "@type": "City", name: "Dublin" },
+    },
+    {
+      "@type": "Service",
+      "@id": `${siteUrl}/#other-projects`,
+      name: "Custom websites and software",
+      serviceType: ["Web design", "Custom software development", "AI tools"],
+      provider: { "@id": `${siteUrl}/#about` },
+      url: `${siteUrl}/#other-projects`,
     },
     {
       "@type": "Service",

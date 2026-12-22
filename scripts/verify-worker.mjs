@@ -28,7 +28,9 @@ try {
   const settings = await runtime.dispatchFetch(url);
   assert.deepEqual(await settings.json(), { available: true, siteKey: null });
   for (let i = 0; i <= simple.limit; i++) {
-    const form = i % 2
+    const form = i % 3 === 2
+      ? { kind: "custom", business: "Personal site", email: "qa@example.org" }
+      : i % 3 === 1
       ? { kind: "review", website: "example.org", email: "qa@example.org" }
       : { kind: "project", business: "Dublin kitchens", email: "qa@example.org" };
     const response = await runtime.dispatchFetch(url, {
@@ -43,7 +45,8 @@ try {
   assert(messages.every(message => message.chat_id === "12345"));
   assert(messages.some(message => message.text.includes("Free video review")));
   assert(messages.some(message => message.text.includes("€2,500 + VAT")));
-  console.log("Both forms reached the simulated Telegram chat. The Worker blocked excess requests.");
+  assert(messages.some(message => message.text.includes("Custom project enquiry")));
+  console.log("All three forms reached the simulated Telegram chat. The Worker blocked excess requests.");
 } finally {
   await runtime.dispose();
 }

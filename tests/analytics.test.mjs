@@ -38,4 +38,10 @@ test("measure visits and events regardless of analytics cookie choice", async ()
   assert.deepEqual(commands("event").map(args => args[1]), [
     "page_view", "demo_started", "demo_completed", "email_clicked", "page_view", "pricing_viewed",
   ]);
+  track("project_enquiry", "custom");
+  track("project_enquiry", "Care");
+  track("project_enquiry");
+  assert.deepEqual(commands("event").slice(-3).map(args => args[2]), [
+    { enquiry_type: "custom" }, { enquiry_type: "package", plan: "Care" }, { enquiry_type: "package" },
+  ]);
 });

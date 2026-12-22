@@ -1,5 +1,5 @@
 import { Plus } from "lucide-react";
-import { ReviewButton } from "@/components/Review";
+import { CustomButton, ReviewButton } from "@/components/Review";
 
 const questions = [
   {
@@ -9,6 +9,16 @@ const questions = [
         Sometimes a clearer service page or a shorter quote form is enough. I’ll show you three changes you can try on your current site. No sales call or obligation.
         <br />
         <ReviewButton inline />
+      </>
+    ),
+  },
+  {
+    question: "Can I hire you for a different project?",
+    answer: (
+      <>
+        Yes. The €2,500 offer covers the Local Enquiry System. I quote separately for personal websites, club sites and custom software. You can get in touch with just an idea.
+        <br />
+        <CustomButton />
       </>
     ),
   },

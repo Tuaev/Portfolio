@@ -15,9 +15,12 @@ export function isPlan(value: unknown): value is Plan {
 }
 
 const subjects = {
+  custom: "Custom project enquiry",
   review: "Free website review",
   project: "The Local Enquiry System · Project enquiry",
 };
+
+export type Kind = keyof typeof subjects;
 
 export function enquiryLink(kind: keyof typeof subjects, plan?: Plan) {
   const subject = kind === "project" && plan ? `${subjects.project} · ${plan}` : subjects[kind];
@@ -58,6 +61,16 @@ export function reviewMessage(website: string, replyTo: string) {
     "I’d like a free video review of my website.",
     `Website: ${website}`,
     `Please send the video to: ${replyTo}`,
+  ]);
+}
+
+export function customMessage(brief: string, replyTo: string, website: string | null) {
+  return draft("custom", [
+    "I’d like to discuss a project.",
+    "",
+    brief.replace(/\r?\n/g, "\r\n"),
+    ...(website ? [`Current website: ${website}`] : []),
+    `Please reply to ${replyTo}.`,
   ]);
 }
 

@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ReviewButton, ReviewDialog } from "@/components/Review";
+import { CustomButton, ReviewButton, ReviewDialog } from "@/components/Review";
 import { Analytics } from "@/components/Analytics";
 import { siteUrl } from "@/lib/seo";
 import "./globals.css";
@@ -24,6 +24,7 @@ function Header() {
         <Link href="/#case-study">Work</Link>
         <Link href="/pricing">Pricing</Link>
         <Link href="/#about">About</Link>
+        <CustomButton nav />
       </nav>
       <ReviewButton compact />
     </header>

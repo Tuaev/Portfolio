@@ -19,7 +19,7 @@ export default function Privacy() {
       <p>You can reach me at <a className="inline-link" href={`mailto:${reviewEmail}`}>{reviewEmail}</a> about anything on this page.</p>
 
       <h2>When you get in touch</h2>
-      <p>I need your email address to reply. For a free review, I also need your public website address. For a project, tell me what you do and where you work. Your website is optional. If you choose a plan, I receive that choice too.</p>
+      <p>I need your email address to reply. For a free review, I also need your public website address. For the Local Enquiry System, tell me what you do and where you work. For other projects, describe what you’d like to build. Your current website is optional for both types of project. If you choose a plan, I receive that choice too.</p>
       <p>Please leave out passwords and private customer details. I don’t add you to a mailing list.</p>
       <p>When you ask for a proposal for yourself, I use the details needed to take steps towards a contract at your request. For free reviews, general questions and enquiries on behalf of a company, I rely on ST Installation Limited’s legitimate interest in responding to requests and following up on the conversation.</p>
 

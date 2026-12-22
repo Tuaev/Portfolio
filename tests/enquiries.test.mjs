@@ -26,7 +26,22 @@ test("only advertises direct sending with private credentials and spam controls"
   assert.equal((await handleEnquiry(post(project), {})).status, 503);
 });
 
-test("both form types deliver one plain text alert to the configured private chat", async () => {
+test("custom briefs bypass package pricing and reject plan selection, empty briefs and invalid email", async () => {
+  const custom = { kind: "custom", email: "joe@example.ie", business: "My personal site" };
+  const messages = [];
+  const send = async (_, init) => { messages.push(JSON.parse(init.body).text); return ok(); };
+  for (const change of [{plan:"Growth"}, {business:"  "}, {email:"joe@localhost"}]) {
+    assert.equal((await handleEnquiry(post({...custom, ...change}), env, send)).status, 400);
+  }
+  assert.equal((await handleEnquiry(post(custom), env, send)).status, 200);
+  assert.equal(messages.length, 1);
+  assert.match(messages[0], /Custom project enquiry/);
+  assert.match(messages[0], /My personal site/);
+  assert.match(messages[0], /joe@example.ie/);
+  assert.doesNotMatch(messages[0], /Business|Local Enquiry System|Plan|€/);
+});
+
+test("review and package forms deliver one plain text alert to the configured private chat", async () => {
   for (const form of [review, project]) {
     const calls = [];
     const result = await handleEnquiry(post({ ...form, chat_id: 42 }), env, async (url, init) => {

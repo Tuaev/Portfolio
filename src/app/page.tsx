@@ -4,13 +4,13 @@ import { RoofingResults } from "@/components/RoofingResults";
 import { Guarantees } from "@/components/Guarantees";
 import { QuoteDemo } from "@/components/QuoteDemo";
 import { HomeQuestions } from "@/components/HomeQuestions";
-import { ProjectButton, ReviewButton } from "@/components/Review";
+import { CustomButton, ProjectButton, ReviewButton } from "@/components/Review";
 import { homeSchema, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
   path: "/",
-  title: "Web Design for Irish Trades & Service Businesses | Soslan Tuaev",
-  description: "I’m a Dublin software engineer building websites for Irish trades and service businesses. Get job details and photos straight to your phone.",
+  title: "Web Design & Custom Software in Dublin | Soslan Tuaev",
+  description: "I build websites and custom software for businesses, clubs and individuals. See how Irish trades can get quote requests with photos straight to their phones.",
   image: "home",
   alt: "Quote requests, straight to your phone. A sample roof repair alert from Dublin 15.",
 });
@@ -33,8 +33,8 @@ const packageDetails = [
     description: "We test the site and enquiry process together. You get 30 days of support and a performance review after 30 days.",
   },
   {
-    name: "How timing and payments work",
-    description: "We start with a 45-minute call. I aim to launch within 14 days of receiving your photos and account access, subject to your approvals. You pay €500 upfront, €1,000 on homepage approval and €1,000 after testing, before launch.",
+    name: "When do I pay?",
+    description: "You pay €500 upfront, €1,000 on homepage approval and €1,000 after testing, before launch.",
   },
   {
     name: "What happens after launch?",
@@ -46,8 +46,9 @@ function WebsiteOffer() {
   return (
     <section className="wrap split services" id="services" aria-labelledby="services-title">
       <div className="offer">
-        <div className="label">Introductory offer</div>
+        <div className="label">For Irish trades and service businesses</div>
         <h2 id="services-title">The Local<br /><em>Enquiry System</em></h2>
+        <p className="mt-4">A custom website, local search setup and photo enquiries on your phone. You work directly with me from our first call to launch.</p>
         <p className="price"><strong>€2,500</strong> once-off</p>
         <p>For my first three clients. You own the site and accounts. Monthly support is optional.</p>
         <small className="mt-2">All prices exclude VAT.</small>
@@ -65,6 +66,23 @@ function WebsiteOffer() {
           </details>
         ))}
       </div>
+      <section className="process" aria-labelledby="process-title">
+        <h3 className="label" id="process-title">How it works</h3>
+        <ol>
+          <li>
+            <h4>We talk</h4>
+            <p>In a 45-minute call, we cover the jobs you want, where you work and what you need to know before quoting.</p>
+          </li>
+          <li>
+            <h4>I build your site</h4>
+            <p>I write the copy and design the homepage. You review it before I build the rest and connect your phone alerts.</p>
+          </li>
+          <li>
+            <h4>We test and launch</h4>
+            <p>We test a photo enquiry together. I aim to launch within 14 days of receiving your photos and account access, subject to your approvals.</p>
+          </li>
+        </ol>
+      </section>
       <Guarantees />
     </section>
   );
@@ -92,6 +110,23 @@ function WrestlingProject() {
           height={900}
         />
       </a>
+    </section>
+  );
+}
+
+function OtherProjects() {
+  return (
+    <section className="wrap split services" id="other-projects" aria-labelledby="other-title">
+      <div>
+        <div className="label">Other projects</div>
+        <h2 id="other-title">Have something <em>else in mind?</em></h2>
+      </div>
+      <div>
+        <p>I also build personal websites, sites for clubs and organisations, and custom software for businesses.
+          If you’re planning a portfolio, a booking system or an AI tool to take a repetitive task off your hands, I’d love to hear about it.</p>
+        <CustomButton />
+        <small>I quote each project individually.</small>
+      </div>
     </section>
   );
 }
@@ -136,14 +171,14 @@ export default function Home() {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(homeSchema).replace(/</g, "\\u003c") }} />
-      <section className="wrap home-intro" aria-label="Websites for trades">
+      <section className="wrap home-intro" aria-label="Website design in Dublin">
         <div className="pitch">
           <div className="eyebrow flex items-center">
-            <span className="flag" aria-hidden="true" /> For Irish trades and service businesses
+            <span className="flag" aria-hidden="true" /> Dublin-based software engineer &amp; consultant
           </div>
           <h1>Quote requests,<br />straight to<br /><em>your phone.</em></h1>
           <p>
-            I build websites that send you job details and photos while you’re out on site.
+            I design and build websites that help customers find you on Google and send you job details and photos while you’re out on site.
             It’s how we handle enquiries at my family’s roofing business in Dublin.
           </p>
           <a className="primary" href="/pricing">See the €2,500 offer <ArrowRight aria-hidden="true" /></a>
@@ -157,6 +192,7 @@ export default function Home() {
       <RoofingResults />
       <WebsiteOffer />
       <WrestlingProject />
+      <OtherProjects />
       <About />
       <HomeQuestions />
       <section className="closing bg-navy text-center text-white">
